@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReFib – Sustainable Textile Recycling</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-deep:   #1e4a2d;
+      --green-mid:    #2d6a4f;
+      --green-bright: #52b788;
+      --green-pale:   #b7e4c7;
+      --beige:        #f5f0e8;
+      --beige-warm:   #ede4d0;
+      --cream:        #faf8f3;
+      --brown-soft:   #8a7560;
+      --text-dark:    #1a2615;
+      --text-mid:     #3d5236;
+      --text-light:   #f5f0e8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 4rem;
+      transition: background .4s, box-shadow .4s;
+    }
+    nav.scrolled {
+      background: rgba(250,248,243,.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 24px rgba(30,74,45,.08);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900;
+      color: var(--cream); letter-spacing: -.02em;
+      transition: color .4s;
+    }
+    nav.scrolled .nav-logo { color: var(--green-deep); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: .85rem; font-weight: 500; letter-spacing: .06em;
+      text-transform: uppercase; text-decoration: none;
+      color: rgba(245,240,232,.8); transition: color .3s;
+    }
+    nav.scrolled .nav-links a { color: var(--text-mid); }
+    .nav-links a:hover { color: var(--green-bright) !important; }
+
+    /* ─── HERO ────────────────────────────────────────── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      background: var(--green-deep);
+    }
+
+    /* animated woven-textile SVG background */
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 60%, rgba(82,183,136,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 70% at 80% 30%, rgba(45,106,79,.35) 0%, transparent 65%);
+    }
+    .hero-threads {
+      position: absolute; inset: 0; opacity: .12;
+      background-image:
+        repeating-linear-gradient(0deg,   transparent, transparent 18px, rgba(183,228,199,.5) 18px, rgba(183,228,199,.5) 20px),
+        repeating-linear-gradient(90deg,  transparent, transparent 18px, rgba(183,228,199,.3) 18px, rgba(183,228,199,.3) 20px);
+      animation: threadShift 20s linear infinite;
+    }
+    @keyframes threadShift { to { background-position: 0 200px, 200px 0; } }
+
+    /* big decorative leaf */
+    .hero-leaf {
+      position: absolute; right: -8vw; bottom: -10vh;
+      width: 60vw; max-width: 700px; opacity: .08;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 2rem;
+      max-width: 820px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: .75rem; font-weight: 500; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--green-bright);
+      border: 1px solid rgba(82,183,136,.4); border-radius: 50px;
+      padding: .4rem 1.2rem; margin-bottom: 2rem;
+      animation: fadeUp .8s .2s both;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(5rem, 14vw, 11rem);
+      font-weight: 900; line-height: .9;
+      color: var(--cream); letter-spacing: -.03em;
+      animation: fadeUp .9s .35s both;
+    }
+    .hero-title span { color: var(--green-bright); font-style: italic; }
+    .hero-slogan {
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      font-weight: 300; color: rgba(245,240,232,.75);
+      margin: 1.8rem auto; max-width: 520px; line-height: 1.65;
+      animation: fadeUp .9s .5s both;
+    }
+    .hero-desc {
+      font-size: .95rem; color: rgba(245,240,232,.55);
+      max-width: 460px; margin: 0 auto 2.8rem;
+      line-height: 1.75; animation: fadeUp .9s .65s both;
+    }
+    .hero-cta {
+      display: inline-block; padding: .95rem 2.6rem;
+      background: var(--green-bright); color: var(--green-deep);
+      font-weight: 600; font-size: .95rem; letter-spacing: .04em;
+      text-decoration: none; border-radius: 50px;
+      transition: transform .25s, box-shadow .25s;
+      animation: fadeUp .9s .8s both;
+    }
+    .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(82,183,136,.35); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      gap: .5rem; opacity: .45; animation: fadeUp 1s 1.2s both;
+    }
+    .scroll-hint span { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--green-pale); }
+    .scroll-dot {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--green-bright), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%,100%{opacity:.3;transform:scaleY(.6)} 50%{opacity:1;transform:scaleY(1)} }
+
+    /* ─── SECTION SHARED ─────────────────────────────── */
+    section { padding: 7rem 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-size: .72rem; font-weight: 500; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--green-mid);
+      margin-bottom: 1rem; display: block;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -.02em;
+      color: var(--green-deep); margin-bottom: 1.5rem;
+    }
+    .section-title em { font-style: italic; color: var(--green-mid); }
+    .body-text {
+      font-size: 1.05rem; line-height: 1.8;
+      color: var(--text-mid); max-width: 580px;
+    }
+
+    /* reveal animation */
+    .reveal { opacity: 0; transform: translateY(36px); transition: opacity .75s, transform .75s; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .12s; }
+    .reveal-delay-2 { transition-delay: .24s; }
+    .reveal-delay-3 { transition-delay: .36s; }
+    .reveal-delay-4 { transition-delay: .48s; }
+
+    /* ─── PROBLEM ─────────────────────────────────────── */
+    #problem { background: var(--beige); }
+    .problem-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+    }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+    .stat-card {
+      background: var(--cream); border-radius: 16px; padding: 1.6rem;
+      border: 1px solid rgba(45,106,79,.1);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(30,74,45,.08); }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem; font-weight: 900; color: var(--green-mid);
+      line-height: 1; margin-bottom: .4rem;
+    }
+    .stat-desc { font-size: .82rem; color: var(--brown-soft); line-height: 1.5; }
+    .problem-visual {
+      position: relative; border-radius: 24px; overflow: hidden;
+      aspect-ratio: 4/5;
+      background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-mid) 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .problem-visual svg { width: 65%; opacity: .55; }
+    .problem-visual-label {
+      position: absolute; bottom: 1.8rem; left: 1.8rem; right: 1.8rem;
+      background: rgba(250,248,243,.12); backdrop-filter: blur(12px);
+      border: 1px solid rgba(245,240,232,.15); border-radius: 12px;
+      padding: 1rem 1.2rem; color: var(--cream);
+    }
+    .problem-visual-label strong { font-size: .95rem; display: block; margin-bottom: .2rem; }
+    .problem-visual-label span { font-size: .78rem; opacity: .7; }
+
+    /* ─── SOLUTION ────────────────────────────────────── */
+    #solution { background: var(--cream); }
+    .solution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3.5rem; }
+    .solution-card {
+      border-radius: 24px; padding: 2.6rem;
+      position: relative; overflow: hidden;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .solution-card:hover { transform: translateY(-5px); box-shadow: 0 20px 48px rgba(30,74,45,.12); }
+    .solution-card.cotton { background: linear-gradient(135deg, #d8f3dc 0%, #b7e4c7 100%); }
+    .solution-card.textiles { background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-deep) 100%); color: var(--cream); }
+    .card-icon { font-size: 2.8rem; margin-bottom: 1.2rem; display: block; }
+    .solution-card .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700; margin-bottom: .7rem;
+    }
+    .solution-card.cotton .card-title { color: var(--green-deep); }
+    .solution-card .card-body { font-size: .92rem; line-height: 1.7; opacity: .8; }
+    .solution-card.cotton .card-body { color: var(--text-mid); }
+    .card-tag {
+      display: inline-block; margin-top: 1.2rem;
+      font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+      font-weight: 600; padding: .35rem 1rem; border-radius: 50px;
+    }
+    .solution-card.cotton .card-tag { background: var(--green-deep); color: var(--cream); }
+    .solution-card.textiles .card-tag { background: rgba(245,240,232,.18); color: var(--cream); border: 1px solid rgba(245,240,232,.3); }
+
+    /* ─── HOW IT WORKS ────────────────────────────────── */
+    #how { background: var(--beige-warm); }
+    .steps {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem; margin-top: 4rem; position: relative;
+    }
+    .steps::before {
+      content: ''; position: absolute; top: 2.6rem; left: 2rem; right: 2rem; height: 2px;
+      background: linear-gradient(to right, var(--green-bright), var(--green-mid));
+      z-index: 0;
+    }
+    .step {
+      position: relative; z-index: 1;
+      text-align: center; padding: 0 .5rem;
+    }
+    .step-num {
+      width: 3.2rem; height: 3.2rem;
+      border-radius: 50%;
+      background: var(--green-mid); color: var(--cream);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.4rem;
+      box-shadow: 0 0 0 6px var(--beige-warm);
+      transition: background .3s, transform .3s;
+    }
+    .step:hover .step-num { background: var(--green-bright); transform: scale(1.1); }
+    .step-icon { font-size: 1.8rem; margin-bottom: .8rem; }
+    .step-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--green-deep); margin-bottom: .5rem; }
+    .step-desc { font-size: .82rem; color: var(--brown-soft); line-height: 1.6; }
+
+    /* ─── GLUE ────────────────────────────────────────── */
+    #glue { background: var(--green-deep); color: var(--cream); }
+    #glue .section-label { color: var(--green-bright); }
+    #glue .section-title { color: var(--cream); }
+    .glue-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .glue-ingredients { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+    .ingredient {
+      display: flex; align-items: center; gap: 1.2rem;
+      padding: 1.2rem 1.5rem;
+      background: rgba(245,240,232,.06); border-radius: 14px;
+      border: 1px solid rgba(245,240,232,.1);
+      transition: background .3s;
+    }
+    .ingredient:hover { background: rgba(245,240,232,.1); }
+    .ingr-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .ingr-name { font-weight: 600; font-size: .95rem; margin-bottom: .2rem; }
+    .ingr-sub { font-size: .78rem; opacity: .55; }
+    .glue-badge-wrap { display: flex; justify-content: center; align-items: center; }
+    .glue-badge {
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(82,183,136,.22) 0%, rgba(45,106,79,.18) 60%, transparent 100%);
+      border: 2px solid rgba(82,183,136,.25);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: .6rem; padding: 2rem;
+      animation: pulseBadge 4s ease-in-out infinite;
+    }
+    @keyframes pulseBadge { 0%,100%{box-shadow:0 0 0 0 rgba(82,183,136,.2)} 50%{box-shadow:0 0 0 24px rgba(82,183,136,0)} }
+    .badge-icon { font-size: 3rem; }
+    .badge-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; }
+    .badge-sub { font-size: .78rem; opacity: .6; line-height: 1.5; }
+
+    /* ─── BENEFITS ────────────────────────────────────── */
+    #benefits { background: var(--cream); }
+    .benefits-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 4rem; }
+    .benefit-card {
+      text-align: center; padding: 2.4rem 1.5rem;
+      border-radius: 20px; border: 1.5px solid rgba(45,106,79,.1);
+      background: var(--beige);
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+      cursor: default;
+    }
+    .benefit-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(30,74,45,.1);
+      border-color: var(--green-bright);
+    }
+    .benefit-icon {
+      width: 3.8rem; height: 3.8rem; border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-bright) 0%, var(--green-mid) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; margin: 0 auto 1.2rem;
+    }
+    .benefit-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--green-deep); margin-bottom: .5rem; }
+    .benefit-desc { font-size: .82rem; color: var(--brown-soft); line-height: 1.6; }
+
+    /* ─── FINAL CTA ───────────────────────────────────── */
+    #cta {
+      background: var(--green-deep);
+      position: relative; overflow: hidden;
+      text-align: center; padding: 9rem 2rem;
+    }
+    .cta-threads {
+      position: absolute; inset: 0; opacity: .06;
+      background-image:
+        repeating-linear-gradient(45deg,  transparent, transparent 22px, rgba(183,228,199,.5) 22px, rgba(183,228,199,.5) 24px),
+        repeating-linear-gradient(-45deg, transparent, transparent 22px, rgba(183,228,199,.3) 22px, rgba(183,228,199,.3) 24px);
+    }
+    .cta-glow {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(82,183,136,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5.5vw, 4.2rem);
+      font-weight: 900; color: var(--cream);
+      line-height: 1.1; letter-spacing: -.02em;
+      position: relative; z-index: 1; margin-bottom: 1.5rem;
+    }
+    .cta-title em { font-style: italic; color: var(--green-bright); }
+    .cta-sub { font-size: 1rem; color: rgba(245,240,232,.5); position: relative; z-index: 1; }
+
+    /* ─── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: #111c14; color: rgba(245,240,232,.4);
+      text-align: center; padding: 2rem;
+      font-size: .8rem; letter-spacing: .04em;
+    }
+    footer span { color: var(--green-bright); }
+
+    /* ─── UTILS ───────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .problem-inner, .glue-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .problem-visual { aspect-ratio: 16/9; }
+      .solution-grid, .steps { grid-template-columns: 1fr 1fr; }
+      .steps::before { display: none; }
+      .benefits-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .solution-grid, .steps, .benefits-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">ReFib</div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#how">Process</a></li>
+    <li><a href="#glue">Glue</a></li>
+    <li><a href="#benefits">Benefits</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-threads"></div>
+  <!-- decorative SVG leaf -->
+  <svg class="hero-leaf" viewBox="0 0 400 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M200 480 C200 480 20 360 20 200 C20 40 200 20 200 20 C200 20 380 40 380 200 C380 360 200 480 200 480Z" fill="#b7e4c7"/>
+    <path d="M200 480 C200 480 200 260 200 20" stroke="#52b788" stroke-width="3"/>
+    <path d="M200 300 C200 300 120 240 80 180" stroke="#52b788" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="M200 300 C200 300 280 240 320 180" stroke="#52b788" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="M200 380 C200 380 130 310 100 250" stroke="#52b788" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="M200 380 C200 380 270 310 300 250" stroke="#52b788" stroke-width="2" stroke-dasharray="6 4"/>
+  </svg>
+  <div class="hero-content">
+    <div class="hero-tag">♻ Sustainable Textile Recycling</div>
+    <h1 class="hero-title">Re<span>Fib</span></h1>
+    <p class="hero-slogan">"From old clothes to new comfort."</p>
+    <p class="hero-desc">ReFib transforms discarded garments into high-quality sustainable products — giving every fibre a second life and keeping textiles out of landfill.</p>
+    <a href="#problem" class="hero-cta">Discover our mission ↓</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="problem-inner">
+      <div>
+        <span class="section-label reveal">The Challenge</span>
+        <h2 class="section-title reveal reveal-delay-1">Textile waste is a <em>global crisis</em></h2>
+        <p class="body-text reveal reveal-delay-2">Every year, millions of tonnes of clothing end up in landfills, releasing greenhouse gases and toxic chemicals as they decompose. Fast fashion has accelerated this crisis, turning textiles into one of the world's most polluting industries.</p>
+        <div class="stat-grid" style="margin-top:2.5rem;">
+          <div class="stat-card reveal reveal-delay-2">
+            <div class="stat-num">92M</div>
+            <div class="stat-desc">Tonnes of textile waste produced globally every year</div>
+          </div>
+          <div class="stat-card reveal reveal-delay-3">
+            <div class="stat-num">87%</div>
+            <div class="stat-desc">Of all clothing ends up incinerated or in a landfill</div>
+          </div>
+          <div class="stat-card reveal reveal-delay-3">
+            <div class="stat-num">3,000L</div>
+            <div class="stat-desc">Of water needed to produce just one cotton t-shirt</div>
+          </div>
+          <div class="stat-card reveal reveal-delay-4">
+            <div class="stat-num">500K</div>
+            <div class="stat-desc">Tonnes of microfibers released into oceans each year</div>
+          </div>
+        </div>
+      </div>
+      <div class="problem-visual reveal reveal-delay-2">
+        <svg viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- pile of clothes icon -->
+          <ellipse cx="100" cy="200" rx="80" ry="20" fill="rgba(183,228,199,.3)"/>
+          <path d="M60 80 Q50 60 30 65 L20 120 Q18 130 30 132 L60 128Z" fill="rgba(183,228,199,.6)" stroke="rgba(183,228,199,.8)" stroke-width="1.5"/>
+          <path d="M140 80 Q150 60 170 65 L180 120 Q182 130 170 132 L140 128Z" fill="rgba(183,228,199,.6)" stroke="rgba(183,228,199,.8)" stroke-width="1.5"/>
+          <path d="M60 80 Q80 70 100 70 Q120 70 140 80 L145 130 Q144 160 100 162 Q56 160 55 130Z" fill="rgba(183,228,199,.7)" stroke="rgba(183,228,199,.9)" stroke-width="1.5"/>
+          <path d="M70 162 L65 195 Q100 200 135 195 L130 162" fill="rgba(82,183,136,.4)" stroke="rgba(82,183,136,.6)" stroke-width="1.5"/>
+          <!-- X mark -->
+          <circle cx="155" cy="55" r="22" fill="rgba(220,80,60,.25)" stroke="rgba(220,80,60,.5)" stroke-width="2"/>
+          <path d="M145 45 L165 65 M165 45 L145 65" stroke="rgba(220,80,60,.8)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="problem-visual-label">
+          <strong>The fashion industry is responsible for 10% of global CO₂ emissions</strong>
+          <span>More than aviation and shipping combined</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="container">
+    <span class="section-label reveal">What We Do</span>
+    <h2 class="section-title reveal reveal-delay-1">One old garment,<br><em>two new lives</em></h2>
+    <p class="body-text reveal reveal-delay-2">ReFib collects used clothing and gives it purposeful new forms. We sort every fibre precisely, ensuring maximum recovery and zero waste.</p>
+    <div class="solution-grid">
+      <div class="solution-card cotton reveal reveal-delay-2">
+        <span class="card-icon">🌿</span>
+        <div class="card-title">Cotton Textiles</div>
+        <p class="card-body">Pure cotton fibres are cleaned, opened and processed into soft, breathable filling — used to stuff mattresses, pillows and cushions with a 100% recycled conscience.</p>
+        <span class="card-tag">→ Mattress filling</span>
+      </div>
+      <div class="solution-card textiles reveal reveal-delay-3">
+        <span class="card-icon">🏠</span>
+        <div class="card-title">Mixed Textiles</div>
+        <p class="card-body">Synthetic blends and mixed fibres are densified and compressed into rigid insulation panels — providing excellent thermal and acoustic insulation for eco-friendly buildings.</p>
+        <span class="card-tag">→ Eco building insulation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <span class="section-label reveal">The Process</span>
+    <h2 class="section-title reveal reveal-delay-1">Simple steps, <em>big impact</em></h2>
+    <div class="steps">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num">1</div>
+        <div class="step-icon">👕</div>
+        <div class="step-title">Collect</div>
+        <p class="step-desc">Old clothes are gathered from households, schools, donation points and fashion brands.</p>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num">2</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-title">Sort</div>
+        <p class="step-desc">Textiles are carefully separated by fibre type — cotton, synthetics, blends — for optimal processing.</p>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num">3</div>
+        <div class="step-icon">⚙️</div>
+        <div class="step-title">Process</div>
+        <p class="step-desc">Fabrics are cleaned, shredded and opened back into raw fibre using mechanical processes with no harsh chemicals.</p>
+      </div>
+      <div class="step reveal reveal-delay-4">
+        <div class="step-num">4</div>
+        <div class="step-icon">✨</div>
+        <div class="step-title">Transform</div>
+        <p class="step-desc">Fibres are formed into finished sustainable products — ready for a new life in homes and buildings.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECO GLUE -->
+<section id="glue">
+  <div class="container">
+    <div class="glue-inner">
+      <div>
+        <span class="section-label reveal">Our Binder</span>
+        <h2 class="section-title reveal reveal-delay-1">Eco-friendly glue, <em>from nature</em></h2>
+        <p class="body-text reveal reveal-delay-2" style="color:rgba(245,240,232,.65)">Holding fibres together requires a binder. ReFib uses a 100% biodegradable adhesive made from three simple natural ingredients — entirely non-toxic, safe for people and planet.</p>
+        <div class="glue-ingredients">
+          <div class="ingredient reveal reveal-delay-2">
+            <span class="ingr-icon">🌾</span>
+            <div>
+              <div class="ingr-name">Natural Starch</div>
+              <div class="ingr-sub">Derived from corn or potato — fully compostable and renewable</div>
+            </div>
+          </div>
+          <div class="ingredient reveal reveal-delay-3">
+            <span class="ingr-icon">💧</span>
+            <div>
+              <div class="ingr-name">Water</div>
+              <div class="ingr-sub">As the carrier medium — recycled and reused in our closed-loop process</div>
+            </div>
+          </div>
+          <div class="ingredient reveal reveal-delay-4">
+            <span class="ingr-icon">🌱</span>
+            <div>
+              <div class="ingr-name">Plant Resin</div>
+              <div class="ingr-sub">Natural tackifier from pine tree resin — zero petrochemicals</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glue-badge-wrap reveal reveal-delay-2">
+        <div class="glue-badge">
+          <span class="badge-icon">🧪</span>
+          <div class="badge-title">100% Biodegradable</div>
+          <div class="badge-sub">Non-toxic · Plant-based · Zero petrochemicals · Safe to compost</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="container">
+    <span class="section-label reveal">Why It Matters</span>
+    <h2 class="section-title reveal reveal-delay-1">A <em>circular future</em><br>for every thread</h2>
+    <div class="benefits-grid">
+      <div class="benefit-card reveal reveal-delay-1">
+        <div class="benefit-icon">♻️</div>
+        <div class="benefit-title">Reduces Textile Waste</div>
+        <p class="benefit-desc">Keeps millions of garments out of landfill by giving fibres a productive second life.</p>
+      </div>
+      <div class="benefit-card reveal reveal-delay-2">
+        <div class="benefit-icon">🌬️</div>
+        <div class="benefit-title">Reduces Pollution</div>
+        <p class="benefit-desc">Eliminates the CO₂ and leachate produced when textiles decompose in landfill sites.</p>
+      </div>
+      <div class="benefit-card reveal reveal-delay-3">
+        <div class="benefit-icon">💧</div>
+        <div class="benefit-title">Saves Natural Resources</div>
+        <p class="benefit-desc">Recycled fibres require far less water, land and energy than producing virgin materials.</p>
+      </div>
+      <div class="benefit-card reveal reveal-delay-4">
+        <div class="benefit-icon">🔄</div>
+        <div class="benefit-title">Circular Economy</div>
+        <p class="benefit-desc">Closes the loop on fashion — turning consumer waste back into valuable industrial inputs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="cta">
+  <div class="cta-threads"></div>
+  <div class="cta-glow"></div>
+  <div class="container">
+    <h2 class="cta-title reveal">"From old clothes<br>to <em>new comfort.</em>"</h2>
+    <p class="cta-sub reveal reveal-delay-1">Every thread deserves a second chance. Join ReFib in building a sustainable tomorrow.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  © ReFib – <span>Sustainable Textile Recycling</span>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
